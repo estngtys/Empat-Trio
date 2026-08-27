@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For My Empat Trio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #f8fafc;
+      overflow-x: hidden;
+      padding: 15px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      padding: 20px 10px;
+      text-align: center;
+    }
+
+    /* Screen Management */
+    .screen {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.6s ease-in-out;
+    }
+
+    .screen.active {
+      display: block;
+      opacity: 1;
+    }
+
+    /* Screen 1: Loading */
+    .loader-ring {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 20px;
+      border: 4px solid rgba(56, 189, 248, 0.2);
+      border-top: 4px solid #38bdf8;
+      border-radius: 50%;
+      animation: spin 1.5s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 0.95rem;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+
+    .percentage {
+      font-weight: bold;
+      color: #38bdf8;
+    }
+
+    /* Screen 2: Cover */
+    .book-cover {
+      background: linear-gradient(145deg, #1e3a8a, #0f172a);
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      padding: 35px 25px;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(56, 189, 248, 0.2);
+    }
+
+    .subtitle-top {
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #93c5fd;
+      margin-bottom: 10px;
+    }
+
+    .book-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #f0f9ff;
+      margin-bottom: 15px;
+    }
+
+    .seal-badge {
+      width: 50px;
+      height: 50px;
+      background: #0284c7;
+      border: 2px solid #38bdf8;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 15px;
+      font-weight: bold;
+      font-size: 1.2rem;
+      color: #ffffff;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .book-desc {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 25px;
+    }
+
+    /* Buttons */
+    .btn-blue {
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      color: #ffffff;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 25px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-blue:hover {
+      transform: translateY(-2deg) scale(1.02);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.5);
+    }
+
+    /* Screen 3: Letter */
+    .letter-card {
+      background: #f8fafc;
+      color: #1e293b;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      text-align: left;
+      line-height: 1.6;
+      font-size: 0.95rem;
+      min-height: 180px;
+    }
+
+    .step-indicator {
+      font-size: 0.8rem;
+      color: #38bdf8;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Screen 4: Photo Gallery */
+    .gallery-title {
+      font-size: 1.4rem;
+      color: #38bdf8;
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+
+    .gallery-subtitle {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 25px;
+    }
+
+    .photo-card {
+      background: #ffffff;
+      padding: 12px 12px 18px 12px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      margin-bottom: 25px;
+      transform: rotate(-2deg);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .photo-card:nth-child(even) {
+      transform: rotate(2deg);
+    }
+
+    .photo-card:hover {
+      transform: rotate(0deg) scale(1.04);
+      z-index: 5;
+    }
+
+    .photo-img {
+      width: 100%;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .photo-caption {
+      color: #334155;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 12px;
+      font-style: italic;
+    }
+
+    /* Screen 5: TikTok Style Anggota Kelompok */
+    .members-header {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-bottom: 20px;
+      padding: 0 5px;
+    }
+
+    .members-pill {
+      background: #ffffff;
+      color: #0f172a;
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 4px 15px rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .members-slider {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      padding: 10px 5px 25px 5px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .members-slider::-webkit-scrollbar {
+      display: none;
+    }
+
+    .member-card {
+      flex: 0 0 230px;
+      scroll-snap-align: center;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 12px 12px 18px 12px;
+      text-align: left;
+      box-shadow: 0 12px 30px rgba(56, 189, 248, 0.3);
+      position: relative;
+      transition: transform 0.3s ease;
+    }
+
+    .member-card:hover {
+      transform: translateY(-4deg);
+    }
+
+    .member-img-box {
+      width: 100%;
+      height: 250px;
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      background: #e2e8f0;
+    }
+
+    .member-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .member-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+
+    .member-role {
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    /* Screen 6: Interactive Envelope Box */
+    .envelope-box {
+      width: 220px;
+      height: 140px;
+      background: #0284c7;
+      border-radius: 12px;
+      margin: 30px auto;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 15px 30px rgba(56, 189, 248, 0.4);
+      transition: transform 0.3s ease;
+    }
+
+    .envelope-box:hover {
+      transform: scale(1.05);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 110px solid transparent;
+      border-right: 110px solid transparent;
+      border-top: 75px solid #38bdf8;
+      transform-origin: top;
+      transition: transform 0.6s ease;
+      z-index: 2;
+    }
+
+    .envelope-box.open .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    .envelope-text-prompt {
+      font-size: 0.9rem;
+      color: #93c5fd;
+      margin-top: 15px;
+      animation: bounce 1.5s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .final-letter-card {
+      background: #ffffff;
+      color: #0f172a;
+      padding: 24px;
+      border-radius: 16px;
+      text-align: left;
+      line-height: 1.7;
+      font-size: 0.92rem;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+      margin-top: 20px;
+      display: none;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.6s ease;
+    }
+
+    .final-letter-card.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .member-desc-item {
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+
+    .member-desc-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .member-desc-title {
+      font-weight: 700;
+      color: #0284c7;
+    }
+
+    /* Floating Petals Effect */
+    .petal {
+      position: fixed;
+      background: rgba(186, 230, 253, 0.6);
+      border-radius: 150% 0 150% 0;
+      pointer-events: none;
+      z-index: 10;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      0% { transform: translate(0, -10px) rotate(0deg); opacity: 1; }
+      100% { transform: translate(100px, 100vh) rotate(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Audio Element (Shape of My Heart) -->
+  <audio id="bg-music" loop>
+    <source src="https://files.catbox.moe/6v0n20.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="container">
+    
+    <!-- 1. LOADING SCREEN -->
+    <div id="screen-loading" class="screen active">
+      <div class="loader-ring"></div>
+      <div class="loading-text">Sebentar, kenangannya lagi disiapin...</div>
+      <div class="percentage" id="progress-text">0%</div>
+    </div>
+
+    <!-- 2. COVER SCREEN -->
+    <div id="screen-cover" class="screen">
+      <div class="book-cover">
+        <div class="subtitle-top">A Special Message For</div>
+        <div class="book-title">Empat Trio</div>
+        <div class="seal-badge">4T</div>
+        <div class="book-desc">
+          Sebuah ucapan singkat untuk semua momen, tawa, dan perjuangan yang udah kita lalui bersama.
+        </div>
+        <button class="btn-blue" onclick="goToLetter()">Buka Buku Pelan-pelan</button>
+      </div>
+    </div>
+
+    <!-- 3. LETTER STEPS SCREEN -->
+    <div id="screen-steps" class="screen">
+      <div class="step-indicator" id="step-counter">Pesan • 1 dari 6</div>
+      
+      <div class="letter-card" id="letter-content">
+        <!-- Teks dari JS -->
+      </div>
+
+      <button class="btn-blue" id="next-btn" style="margin-top: 25px;" onclick="nextStep()">Lanjut Baca</button>
+    </div>
+
+    <!-- 4. GALLERY SCREEN -->
+    <div id="screen-gallery" class="screen">
+      <div class="gallery-title">Memories of 4T 📸</div>
+      <div class="gallery-subtitle">Momen-momen random yang bakal dikangenin nanti!</div>
+
+      <div id="gallery-container">
+        <!-- Foto Galeri Kenangan -->
+      </div>
+
+      <button class="btn-blue" style="margin-top: 15px; margin-bottom: 30px;" onclick="goToMembers()">Lihat Anggota Kelompok 👥</button>
+    </div>
+
+    <!-- 5. MEMBERS SCREEN -->
+    <div id="screen-members" class="screen">
+      <div class="members-header">
+        <div class="members-pill">
+          <span>Anggota kelompok</span>
+          <span style="font-size: 1.1rem; line-height: 0;">⋮</span>
+        </div>
+      </div>
+
+      <div class="members-slider" id="members-container">
+        <!-- Anggota Kelompok di-render lewat JS -->
+      </div>
+
+      <button class="btn-blue" style="margin-top: 25px;" onclick="goToEnvelope()">Lanjut ke Kotak Surat ✉️</button>
+    </div>
+
+    <!-- 6. INTERACTIVE ENVELOPE SCREEN -->
+    <div id="screen-envelope" class="screen">
+      <div class="gallery-title">Surat Spesial Untuk 4T 💌</div>
+      <div class="envelope-text-prompt" id="prompt-text">Tekan kotak surat di bawah ini untuk membuka!</div>
+
+      <div class="envelope-box" id="envelope" onclick="openEnvelope()">
+        <div class="envelope-flap"></div>
+        <div style="position: absolute; bottom: 20px; width: 100%; font-size: 2rem;">✉️</div>
+      </div>
+
+      <div class="final-letter-card" id="final-letter">
+        <p style="margin-bottom: 15px; font-weight: 600; color: #0284c7;">Grup ini berisikan 4 anggota:</p>
+
+        <div class="member-desc-item">
+          <span class="member-desc-title">1. Haura:</span> Dia anak yang extrovert, ceria, suka berbagi, manis, cantik, dan punya banyak tingkah yang unik. ✨
+        </div>
+
+        <div class="member-desc-item">
+          <span class="member-desc-title">2. Marsha:</span> Anaknya introvert tapi pas kenal lebih jauh ternyata asik dan lucu, suka desain, main game, cantik, imut, dan umurnya yang paling muda. 🎨
+        </div>
+
+        <div class="member-desc-item">
+          <span class="member-desc-title">3. Febri:</span> Maybe dia anak yang ambivert, kocak dan lantam, cantik, serta suka melakukan hal yang perfeksionis. 💫
+        </div>
+
+        <div class="member-desc-item">
+          <span class="member-desc-title">4. Estu:</span> Anaknya introvert tapi pas kenal aslinya juga lantam dan ceria, suka yapping, kalau diajak makan oke gas, cantik, lucu, dan imut. 🐱
+        </div>
+
+        <button class="btn-blue" style="width: 100%; margin-top: 20px;" onclick="alert('Love you Haura, Marsha, Febri, Estu! 💙 Empat Trio Forever!')">Empat Trio Forever! 💙</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Paragraf Pesan Utama
+    const letterParagraphs = [
+      "Hi, my empat trio! Thank you for always being there to help each other, support one another, and for sticking together through everything until this far. We’ve been through so many things during our time in vocational high school, from assignments, projects, stressing out together, laughing together, to all the random little moments that we might end up missing someday.",
+      "Honestly, I’m really grateful that I got to know and become friends with all of you. Even though we’ve had disagreements, misunderstandings, or moments when we were all tired and overwhelmed, somehow we always managed to get through them together. This group might just be a bunch of chats, but it holds so many stories and memories that will be hard to forget.",
+      "Thank you for being friends who weren’t only there during the good times, but also willing to help each other whenever things got difficult. Thank you for all the jokes, stories, help, and time we’ve spent together. I hope that even after we graduate, we’ll still keep in touch, continue supporting each other, and never become strangers just because we’ll have our own busy lives.",
+      "I hope all of us can be successful on our own paths. And when we eventually get busy with our own lives, I hope we’ll always remember that there was once a time when we struggled, learned, laughed, and grew together as the Four Trio.",
+      "Anyway, thank you for everything. I’m also sorry if I’ve ever said something wrong, annoyed you, or did anything that hurt or bothered you. I hope our friendship doesn’t end just because our time in vocational high school does. No matter how much time passes, I hope that whenever we meet again, we can still laugh and tell stories like we never went our separate ways.",
+      "Love you guys. Don’t forget about me when you all become successful, okay? ❤️"
+    ];
+
+    let currentStep = 0;
+
+    // Switch Screen Handler
+    function switchScreen(fromId, toId) {
+      const fromEl = document.getElementById(fromId);
+      const toEl = document.getElementById(toId);
+      
+      fromEl.style.opacity = 0;
+      setTimeout(() => {
+        fromEl.classList.remove('active');
+        toEl.classList.add('active');
+        setTimeout(() => {
+          toEl.style.opacity = 1;
+        }, 50);
+      }, 500);
+    }
+
+    // Loading Animation
+    let progress = 0;
+    const progressText = document.getElementById('progress-text');
+    const loadingInterval = setInterval(() => {
+      progress += 2;
+      progressText.innerText = progress + '%';
+      if (progress >= 100) {
+        clearInterval(loadingInterval);
+        setTimeout(() => {
+          switchScreen('screen-loading', 'screen-cover');
+        }, 300);
+      }
+    }, 30);
+
+    // Navigation Flow & Music Play
+    function goToLetter() {
+      // Play Audio Backsound
+      const music = document.getElementById('bg-music');
+      if (music) {
+        music.play().catch(e => console.log("Audio play error:", e));
+      }
+
+      switchScreen('screen-cover', 'screen-steps');
+      renderStep(0);
+    }
+
+    function renderStep(index) {
+      document.getElementById('step-counter').innerText = `Pesan • ${index + 1} dari ${letterParagraphs.length}`;
+      document.getElementById('letter-content').innerText = letterParagraphs[index];
+
+      const btn = document.getElementById('next-btn');
+      if (index === letterParagraphs.length - 1) {
+        btn.innerText = "Lihat Foto Kenangan 📸";
+      } else {
+        btn.innerText = "Lanjut Baca";
+      }
+    }
+
+    function nextStep() {
+      if (currentStep < letterParagraphs.length - 1) {
+        currentStep++;
+        const stepScreen = document.getElementById('screen-steps');
+        stepScreen.style.opacity = 0.3;
+        setTimeout(() => {
+          renderStep(currentStep);
+          stepScreen.style.opacity = 1;
+        }, 200);
+      } else {
+        renderGallery();
+        switchScreen('screen-steps', 'screen-gallery');
+      }
+    }
+
+    function renderGallery() {
+      const galleryContainer = document.getElementById('gallery-container');
+      galleryContainer.innerHTML = '';
+      
+      const captions = [
+        "Stressing out bareng tugas SMK 🙃",
+        "Movie date time! 🍿",
+        "Mirror selfie wajib tiap jalan 🪞✨",
+        "Supermarket mini photo session 🛒",
+        "Nongkrong & curhat manis ☕",
+        "Muka pasrah beres nugas 😂",
+        "Empat Trio dari angle hits 📸💙"
+      ];
+
+      captions.forEach((cap, idx) => {
+        const card = document.createElement('div');
+        card.className = 'photo-card';
+        
+        const img = document.createElement('img');
+        img.className = 'photo-img';
+        img.src = `https://picsum.photos/400/300?random=${idx + 10}`;
+
+        const caption = document.createElement('div');
+        caption.className = 'photo-caption';
+        caption.innerText = `"${cap}"`;
+
+        card.appendChild(img);
+        card.appendChild(caption);
+        galleryContainer.appendChild(card);
+      });
+    }
+
+    function goToMembers() {
+      renderMembers();
+      switchScreen('screen-gallery', 'screen-members');
+    }
+
+    function renderMembers() {
+      const membersContainer = document.getElementById('members-container');
+      membersContainer.innerHTML = '';
+
+      const membersData = [
+        { 
+          name: "Haura", 
+          role: "Anggota", 
+          img: Array.from(document.images).find(img => img.alt && img.alt.includes("2182"))?.src || "https://picsum.photos/400/500?random=1" 
+        },
+        { 
+          name: "Marsha", 
+          role: "Anggota", 
+          img: Array.from(document.images).find(img => img.alt && img.alt.includes("2183"))?.src || "https://picsum.photos/400/500?random=2" 
+        },
+        { 
+          name: "Febri", 
+          role: "Anggota", 
+          img: Array.from(document.images).find(img => img.alt && img.alt.includes("2026"))?.src || "https://picsum.photos/400/500?random=3" 
+        },
+        { 
+          name: "Estu", 
+          role: "Anggota", 
+          img: Array.from(document.images).find(img => img.alt && img.alt.includes("1735"))?.src || "https://picsum.photos/400/500?random=4" 
+        }
+      ];
+
+      membersData.forEach(member => {
+        const card = document.createElement('div');
+        card.className = 'member-card';
+
+        card.innerHTML = `
+          <div class="member-img-box">
+            <img src="${member.img}" alt="${member.name}" class="member-img">
+          </div>
+          <div class="member-name">${member.name}</div>
+          <div class="member-role">${member.role}</div>
+        `;
+
+        membersContainer.appendChild(card);
+      });
+    }
+
+    function goToEnvelope() {
+      switchScreen('screen-members', 'screen-envelope');
+    }
+
+    // Interactive Envelope Animation
+    function openEnvelope() {
+      const env = document.getElementById('envelope');
+      const letter = document.getElementById('final-letter');
+      const prompt = document.getElementById('prompt-text');
+
+      if (!env.classList.contains('open')) {
+        env.classList.add('open');
+        prompt.innerText = "Surat berhasil dibuka! ✨";
+        
+        setTimeout(() => {
+          letter.classList.add('show');
+        }, 400);
+      }
+    }
+
+    // Floating Petals Animation
+    function createPetal() {
+      const petal = document.createElement('div');
+      petal.classList.add('petal');
+      
+      const size = Math.random() * 12 + 8;
+      petal.style.width = `${size}px`;
+      petal.style.height = `${size}px`;
+      petal.style.left = `${Math.random() * 100}vw`;
+      
+      const duration = Math.random() * 3 + 4;
+      petal.style.animationDuration = `${duration}s`;
+      
+      document.body.appendChild(petal);
+
+      setTimeout(() => {
+        petal.remove();
+      }, duration * 1000);
+    }
+
+    setInterval(createPetal, 400);
+  </script>
+</body>
+</html>
